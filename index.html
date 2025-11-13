@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiftMax v1.4</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background: #0e0e0e;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      color: #ff9800;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    p {
+      color: #ccc;
+      font-size: 0.9rem;
+      text-align: center;
+      max-width: 350px;
+      line-height: 1.4;
+    }
+
+    .card {
+      background: #1a1a1a;
+      border-radius: 16px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+      padding: 22px;
+      margin: 15px 0;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: #2a2a2a;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #ff9800;
+      color: #fff;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #ffa726;
+    }
+
+    .result {
+      text-align: center;
+      margin-top: 15px;
+      background: #111;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid #333;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #ff9800;
+      color: #000;
+    }
+
+    .week-card {
+      background: #141414;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 10px;
+      border: 1px solid #ff9800;
+    }
+
+    .info-box {
+      background: #222;
+      color: #ddd;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      border-left: 3px solid #ff9800;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .download-btn {
+      background: #4caf50;
+      margin-top: 15px;
+    }
+
+    .back-btn {
+      background: #757575;
+      margin-top: 10px;
+    }
+
+    #step2, #plano { display: none; }
+
+  </style>
+</head>
+<body>
+
+  <h1>LiftMax</h1>
+  <p>Calcule seu 1RM, defina seu Training Max e gere automaticamente seu plano de 4 semanas com progressão inteligente.</p>
+
+  <!-- Etapa 1 -->
+  <div class="card" id="step1">
+    <h3>Etapa 1 - Calcular 1RM</h3>
+    <p>Informe o peso total (barra + anilhas dos dois lados) e o número de repetições realizadas.</p>
+    <label for="peso">Peso total (kg)</label>
+    <input type="number" id="peso" placeholder="Ex: 100" />
+    <label for="reps">Repetições</label>
+    <input type="number" id="reps" placeholder="Ex: 5" />
+    <button onclick="calcular1RM()">Calcular 1RM</button>
+    <div class="result" id="resultado1rm"></div>
+  </div>
+
+  <!-- Etapa 2 -->
+  <div class="card" id="step2">
+    <h3>Etapa 2 - Gerar plano</h3>
+    <p>Use seu Training Max (90% do 1RM) para gerar seu plano de 4 semanas. Você pode ajustar se quiser antes de gerar.</p>
+    <label for="tm">Training Max (kg)</label>
+    <input type="number" id="tm" placeholder="Ex: 90" />
+    <button onclick="gerarPlano()">Gerar Plano 4 Semanas</button>
+  </div>
+
+  <!-- Plano -->
+  <div id="plano"></div>
+
+  <script>
+    let trainingMax = 0;
+
+    function calcular1RM() {
+      const peso = parseFloat(document.getElementById("peso").value);
+      const reps = parseInt(document.getElementById("reps").value);
+
+      if (!peso || !reps) {
+        alert("Preencha todos os campos corretamente.");
+        return;
+      }
+
+      const oneRM = peso * (1 + reps / 30);
+      const tm = oneRM * 0.9;
+      trainingMax = tm;
+
+      document.getElementById("resultado1rm").innerHTML = `
+        <p><strong>1RM estimado:</strong> ${oneRM.toFixed(1)} kg</p>
+        <p><strong>Training Max (90%):</strong> ${tm.toFixed(1)} kg</p>
+        <button onclick="irParaEtapa2()" style="margin-top:10px;">Avançar para Etapa 2</button>
+      `;
+    }
+
+    function irParaEtapa2() {
+      document.getElementById("step1").style.display = "none";
+      document.getElementById("step2").style.display = "block";
+      document.getElementById("tm").value = trainingMax.toFixed(1);
+    }
+
+    function gerarPlano(novoTM = null) {
+      const tm = novoTM || parseFloat(document.getElementById("tm").value);
+      if (!tm) {
+        alert("Insira seu Training Max para continuar.");
+        return;
+      }
+
+      trainingMax = tm;
+
+      const semanas = [
+        { semana: 1, series: "3x5", percentuais: [0.65, 0.75, 0.85], reps: ["5", "5", "5+"] },
+        { semana: 2, series: "3x3", percentuais: [0.7, 0.8, 0.9], reps: ["3", "3", "3+"] },
+        { semana: 3, series: "5/3/1", percentuais: [0.75, 0.85, 0.95], reps: ["5", "3", "1+"] },
+        { semana: 4, series: "Deload", percentuais: [0.4, 0.5, 0.6], reps: ["5", "5", "5"] }
+      ];
+
+      let html = `
+        <div class="card" id="planoCard">
+          <h3>Plano de 4 Semanas</h3>
+          <p>Baseado no seu Training Max de <strong>${tm.toFixed(1)} kg</strong></p>
+      `;
+
+      semanas.forEach(s => {
+        html += `
+          <div class="week-card">
+            <h4>Semana ${s.semana} - ${s.series}</h4>
+            <table>
+              <tr><th>Série</th><th>%</th><th>Carga (kg)</th><th>Reps</th></tr>
+              ${s.percentuais.map((p, i) => `
+                <tr>
+                  <td>${i+1}</td>
+                  <td>${(p*100).toFixed(0)}%</td>
+                  <td>${(tm*p).toFixed(1)}</td>
+                  <td>${s.reps[i]}</td>
+                </tr>`).join("")}
+            </table>
+          </div>
+        `;
+      });
+
+      const dataAtual = new Date().toLocaleDateString("pt-BR");
+
+      html += `
+        <div class="info-box">
+          <strong>📈 Como continuar seu progresso:</strong><br><br>
+          Ao concluir as 4 semanas:<br>
+          • Aumente seu <strong>Training Max em +2,5 kg</strong> para o supino (ou +5 kg para o agachamento/terra).<br>
+          • Se preferir alterar manualmente, clique em <strong>Voltar</strong> e edite o campo.<br>
+          • Clique em <strong>Gerar Novo Ciclo</strong> para aplicar o aumento automaticamente e gerar o próximo bloco.<br><br>
+          ⚠️ <strong>Importante:</strong><br>
+          - Se não completou todas as repetições da última semana, repita o mesmo ciclo antes de subir a carga.<br>
+          - Esse aumento gradual mantém o progresso constante e seguro.<br>
+          <br><small>Gerado em ${dataAtual}</small>
+        </div>
+
+        <button class="download-btn" onclick="baixarImagem()">📸 Baixar Imagem</button>
+        <button onclick="gerarNovoCiclo()" class="download-btn">🔁 Gerar Novo Ciclo</button>
+        <button onclick="voltarEtapa2()" class="back-btn">⬅️ Voltar</button>
+        </div>
+      `;
+
+      document.getElementById("step2").style.display = "none";
+      document.getElementById("plano").innerHTML = html;
+      document.getElementById("plano").style.display = "block";
+    }
+
+    async function baixarImagem() {
+      const planoCard = document.getElementById("planoCard");
+      const canvas = await html2canvas(planoCard);
+      const link = document.createElement("a");
+      link.download = "LiftMax_Plano.png";
+      link.href = canvas.toDataURL();
+      link.click();
+    }
+
+    function gerarNovoCiclo() {
+      const novoTM = trainingMax + 2.5;
+      gerarPlano(novoTM);
+    }
+
+    function voltarEtapa2() {
+      document.getElementById("plano").style.display = "none";
+      document.getElementById("step2").style.display = "block";
+    }
+  </script>
+
+</body>
+</html>
